@@ -28,7 +28,7 @@ Payment app->Client app: Гүйлгээний хариу
 build.gradle файл дээр доорх байдлаар нэмж, sync хийх
 
 ```
-implementation 'mn.lambda:paypro-sdk:1.0.64'
+implementation 'mn.lambda:paypro-sdk:1.0.65'
 ```
 
 ## 1.4. SDK функцуудтай ажиллах
@@ -177,7 +177,8 @@ api.cardPayment(context, amount) {
 
 ## 1.7. Өндөрлөгөө хийх
 
-Өндөрлөгөө хийх функц.
+Өндөрлөгөө хийх функц. PayPRO апп өндөрлөгөө хийх гүйлгээ байгаа эсэхийг
+шалгаад хэрэглэгчээс баталгаажуулалт авна.
 
 ```
 class PayProApi {
@@ -194,14 +195,15 @@ class PayProApi {
 
 ### 1.7.1. Өндөрлөгөөний хариу - Амжилттай
 
-Өндөрлөгөө амжилттай болсон үед `PayProResponse.Success` төрөлтэй хариу ирэх байх ба өндөрлөгөө мэдээллийг `data` талбараас авна.
+Өндөрлөгөө амжилттай болсон үед `PayProResponse.Success` төрөлтэй хариу ирэх ба
+өндөрлөгөөний мэдээллийг `data` талбараас авна.
 
 ```
-api.settlementStart(context, amount, options) {
-    when(it) {
+api.settlementStart(context) { response ->
+    when(response) {
         is PayProResponse.Success -> {
             // Амжилттай
-            val data = it.data // SettlementResult төрөлтэй байна
+            val data = response.data // SettlementResult төрөлтэй байна
         }
         is PayProResponse.Error -> {
             // Амжилтгүй
@@ -225,18 +227,34 @@ class SettlementResult(
 )
 ```
 
-### 1.7.2. Гүйлгээний хариу - Амжилтгүй
+### 1.7.2. Өндөрлөгөөний хариу - Амжилтгүй эсвэл цуцлагдсан
 
-Амжилтгүй болсон үед `PayProResponse.Error` төрөлтэй хариу ирнэ. Шалтгааныг `message` талбараас авна.
+Амжилтгүй эсвэл цуцлагдсан үед `PayProResponse.Error` төрөлтэй хариу ирнэ.
+Шалтгааныг `message`, үр дүнгийн төрлийг `code` талбараас авна.
+
+| `code` | Утга |
+| --- | --- |
+| `PayProError.USER_CANCELLED` (`-2`) | Өндөрлөгөө хийх гүйлгээ байгаа үед хэрэглэгч `Үгүй` товч дарсан эсвэл үйлдлийг цуцалсан. |
+| `PayProError.NO_TRANSACTIONS` (`-3`) | Өндөрлөгөө хийх гүйлгээ байхгүй. PayPRO апп `OK` товч харуулах ба товчийг дарахад энэ үр дүнг буцаана. |
+| `PayProError.ERROR` (`-1`) | Бусад ерөнхий алдаа. |
 
 ```
-api.settlementStart(context, amount) {
-    when(it) {
+api.settlementStart(context) { response ->
+    when(response) {
         is PayProResponse.Success -> {
         }
         is PayProResponse.Error -> {
-            // Амжилтгүй
-            println("алдаа: ${it.message}")
+            when(response.code) {
+                PayProError.USER_CANCELLED -> {
+                    // Гүйлгээ байсан боловч хэрэглэгч өндөрлөгөөг цуцалсан
+                }
+                PayProError.NO_TRANSACTIONS -> {
+                    // Өндөрлөгөө хийх гүйлгээ байхгүй
+                }
+                else -> {
+                    println("алдаа: ${response.message}")
+                }
+            }
         }
     }
 }

@@ -1,7 +1,7 @@
 const commands = {
   purchase: {
     path: '/payment/purchase',
-    fields: ['amount', 'payment', 'referralcode', 'skipPrint'],
+    fields: ['amount', 'fee', 'payment', 'referralcode', 'skipPrint'],
     required: ['amount', 'referralcode'],
   },
   void: {
@@ -325,6 +325,7 @@ function getDefaultState() {
   return {
     command: 'purchase',
     amount: '1.10',
+    fee: '0',
     payment: '1',
     referralcode: createReferralCode(),
     traceno: '',
@@ -359,6 +360,9 @@ function buildPayload(terminalId, state) {
 
   if (command.fields.includes('amount')) {
     payload.amount = Number(state.amount);
+  }
+  if (command.fields.includes('fee')) {
+    payload.fee = Number(state.fee);
   }
   if (command.fields.includes('payment')) {
     payload.payment = Number(state.payment);
@@ -418,6 +422,17 @@ function validatePayload(payload, state) {
     }
   });
 
+  if (command.fields.includes('fee') && payload.fee !== 0) {
+    if (
+      !Number.isFinite(payload.fee) ||
+      payload.fee < 0 ||
+      payload.payment !== 1 ||
+      payload.fee >= payload.amount
+    ) {
+      missing.push('fee');
+    }
+  }
+
   return missing;
 }
 
@@ -448,6 +463,7 @@ function syncPanelFromState(terminalId) {
     input.checked = input.value === state.command;
   });
   panel.querySelector('[data-input="amount"]').value = state.amount;
+  panel.querySelector('[data-input="fee"]').value = state.fee;
   panel.querySelector('[data-input="payment"]').value = state.payment;
   panel.querySelector('[data-input="referralcode"]').value = state.referralcode;
   panel.querySelector('[data-input="traceno"]').value = state.traceno;

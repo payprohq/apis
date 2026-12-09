@@ -28,7 +28,7 @@ Payment app->Client app: Гүйлгээний хариу
 build.gradle файл дээр доорх байдлаар нэмж, sync хийх
 
 ```
-implementation 'mn.lambda:paypro-sdk:1.0.71'
+implementation 'mn.lambda:paypro-sdk:1.0.72'
 ```
 
 ## 1.4. SDK функцуудтай ажиллах

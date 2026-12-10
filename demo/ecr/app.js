@@ -1,7 +1,15 @@
 const commands = {
   purchase: {
     path: '/payment/purchase',
-    fields: ['amount', 'fee', 'payment', 'referralcode', 'skipPrint'],
+    fields: [
+      'amount',
+      'fee',
+      'payment',
+      'referralcode',
+      'displayTitle',
+      'displayMessage',
+      'skipPrint',
+    ],
     required: ['amount', 'referralcode'],
   },
   void: {
@@ -329,6 +337,8 @@ function getDefaultState() {
     payment: '1',
     referralcode: createReferralCode(),
     traceno: '',
+    displayTitle: '',
+    displayMessage: '',
     skipPrint: true,
     responseText: 'Response will appear here.',
     statusText: 'Ready',
@@ -375,6 +385,13 @@ function buildPayload(terminalId, state) {
   }
   if (command.fields.includes('skipPrint')) {
     payload.skipPrint = state.skipPrint;
+  }
+  // Left out when empty: the terminal then shows no panel under the amount.
+  if (command.fields.includes('displayTitle') && state.displayTitle.trim()) {
+    payload.displayTitle = state.displayTitle.trim();
+  }
+  if (command.fields.includes('displayMessage') && state.displayMessage.trim()) {
+    payload.displayMessage = state.displayMessage.trim();
   }
 
   return payload;
@@ -467,6 +484,8 @@ function syncPanelFromState(terminalId) {
   panel.querySelector('[data-input="payment"]').value = state.payment;
   panel.querySelector('[data-input="referralcode"]').value = state.referralcode;
   panel.querySelector('[data-input="traceno"]').value = state.traceno;
+  panel.querySelector('[data-input="displayTitle"]').value = state.displayTitle;
+  panel.querySelector('[data-input="displayMessage"]').value = state.displayMessage;
   panel.querySelector('[data-input="skipPrint"]').checked = state.skipPrint;
 
   panel.querySelectorAll('[data-field]').forEach((wrapper) => {
